@@ -4,9 +4,9 @@ Proyek mata kuliah NLP, Cakrawala University.
 Membandingkan baseline **TF-IDF + Logistic Regression** dengan model **LSTM** (PyTorch) untuk mengklasifikasikan komentar YouTube sebagai spam atau bukan spam, lalu menganalisis di mana kedua model masih keliru.
 
 **Kelompok 5:**
-    - Noufal Rifata Reyhan
-    - Achmad Farrel Wardhana
-    - Nanda Fadila
+- Noufal Rifata Reyhan
+- Achmad Farrel Wardhana
+- Nanda Fadila
 
 ## Dataset
 
