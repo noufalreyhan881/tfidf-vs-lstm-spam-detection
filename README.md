@@ -41,12 +41,13 @@ File data memuat kolom `AUTHOR` (nama pengguna YouTube). Kolom ini **tidak dipak
 ## Alur Singkat
 
 1. **Pembersihan teks:** entitas HTML diubah ke karakter asli, karakter tak terlihat dibuang, URL diganti token `<url>`, spasi dirapikan, huruf kecil.
-2. **Duplikat dibuang** (berdasarkan teks bersih): 1.956 menjadi **1.670** komentar.
+2. **Duplikat dibuang** (berdasarkan teks bersih): 1.956 menjadi **1.670** komentar. Alasan dan dampaknya diuji di bagian 3.2–3.6: dedup dibandingkan dengan pemberian bobot frekuensi dan dengan menyimpan duplikat di train.
 3. **Split stratified 70/15/15** dengan seed 42: train **1.169**, validation **250**, test **251**. Tidak ada teks yang sama di dua split.
 4. **Baseline:** TF-IDF (kata tunggal dan pasangan dua kata, minimal muncul di 2 komentar, 2.755 fitur) + Logistic Regression. TF-IDF dipelajari hanya dari train set.
 5. **LSTM:** vocabulary 1.209 token dari train, panjang input 64 token, embedding 64, LSTM 1 lapisan (hidden 64), dropout 0,3, Adam (lr 0,001), batch 32, 20 epoch, bobot dipilih dari epoch dengan macro-F1 validation terbaik (epoch 11). 110.721 parameter, dilatih di CPU.
-6. **Evaluasi:** accuracy, macro-F1, precision/recall/F1 per kelas, confusion matrix.
-7. **Analisis kesalahan** pada test set, satu perbaikan sederhana yang diuji, contoh perhitungan attention manual, dan demo.
+6. **Evaluasi:** accuracy, macro-F1, precision/recall/F1 per kelas, confusion matrix, serta kurva ROC dan Precision-Recall.
+7. **Analisis kesalahan** pada test set, satu perbaikan sederhana yang diuji (kurva ambang keputusan), contoh perhitungan attention manual, dan demo.
+8. **Cara membaca kurva:** ringkasan tiap grafik di bagian 10.
 
 ## Hasil
 
@@ -58,6 +59,8 @@ File data memuat kolom `AUTHOR` (nama pengguna YouTube). Kolom ini **tidak dipak
 - Pada **test set**, baseline lebih baik daripada LSTM. Pada validation, LSTM hanya unggul 0,004 (satu komentar).
 - Kesalahan terbanyak pada kedua model adalah **spam yang lolos**.
 - LSTM menunjukkan tanda overfitting (loss train terus turun, loss validation tidak ikut membaik).
+- Pada kurva, TF-IDF + LR juga lebih baik: AUC **0,979** vs **0,945**, dan average precision **0,977** vs **0,954**.
+- Uji duplikat pada test set bersih yang sama: dedup **0,936**, dedup + bobot frekuensi **0,936**, dedup + duplikat di train **0,932**. Duplikat menambah frekuensi kemunculan, bukan informasi baru.
 - Perbaikan yang diuji (menurunkan ambang keputusan baseline dari 0,50 ke 0,45) **tidak membantu** pada validation: macro-F1 tetap 0,915 dan jumlah kesalahan tetap 21.
 
 ## Batasan
@@ -65,6 +68,7 @@ File data memuat kolom `AUTHOR` (nama pengguna YouTube). Kolom ini **tidak dipak
 - Test set kecil (251 komentar): satu komentar setara sekitar 0,4% accuracy.
 - LSTM hanya satu kali training dengan satu seed dan satu konfigurasi tanpa tuning. Hasil bisa berbeda pada seed lain.
 - Split acak, bukan per video, sehingga komentar dari video yang sama ada di train dan test.
+- Uji pengaruh duplikat memakai baseline TF-IDF + LR saja, bukan LSTM, karena tujuannya mengisolasi efek duplikat.
 - Tokenisasi sederhana membuang tanda baca dan emoji.
 - Kesimpulan hanya berlaku untuk pengaturan pada proyek ini, bukan untuk LSTM atau TF-IDF secara umum.
 
